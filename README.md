@@ -29,7 +29,7 @@ The core application detects Windows and Linux. Shortcut helper code includes ma
 
 ## Run a published release
 
-The launchers install or update the app in `%USERPROFILE%\.programs-manager` on Windows or `~/.programs-manager` on Linux, then start the executable. They also try to create a desktop or application-menu shortcut.
+The launchers install or update the app in `%USERPROFILE%\.programs-manager` on Windows or `~/.programs-manager` on Linux, then start the executable. They do not create desktop or application-menu shortcuts.
 
 On Windows, the published executable may be blocked by App Control, Windows Defender Application Control (WDAC), or an organizational AppLocker policy. The launcher cannot override those policies. An administrator must allow the executable's publisher or hash, or the application can be run from source instead:
 
