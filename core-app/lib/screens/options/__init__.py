@@ -456,12 +456,14 @@ class OptionsScreen(ctk.CTkFrame):
         self.message_label.configure(text=f"Loaded {visible_index} install categories.")
 
     def show_install_options(self):
+        self.data_frame._parent_canvas.yview_moveto(0)
         self._display_mode = 'install'
         self._show_install_areas()
         self.update_options_button('install_option')
 
 
     def show_uninstall_options(self):
+        self.data_frame._parent_canvas.yview_moveto(0)
         self._display_mode = 'uninstall'
         if not self.installed_programs:
             self.message_label.configure(text='Installed programs are still loading.')
@@ -471,6 +473,7 @@ class OptionsScreen(ctk.CTkFrame):
 
 
     def show_function_options(self):
+        self.data_frame._parent_canvas.yview_moveto(0)
         self._display_mode = 'function'
         self._show_checkbox_list('Functions', self.json_data.get('Functions', []), 'Functions')
         self.update_options_button('function_option')
