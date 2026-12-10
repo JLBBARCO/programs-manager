@@ -3,25 +3,6 @@ owner="JLBBARCO"
 repo="programs-manager"
 
 
-# Install Python 3.12 if not present
-if ! command -v python3.12 >/dev/null 2>&1; then
-    echo "[programs-manager] Python 3.12 not found. Installing..."
-    if command -v apt-get >/dev/null 2>&1; then
-        sudo apt-get update
-        sudo apt-get install -y python3.12
-    elif command -v yum >/dev/null 2>&1; then
-        sudo yum install -y python3.12
-    elif command -v dnf >/dev/null 2>&1; then
-        sudo dnf install -y python3.12
-    elif command -v pacman >/dev/null 2>&1; then
-        sudo pacman -S --noconfirm python3.12
-    else
-        echo "[programs-manager] Error: Could not find a package manager to install Python 3.12. Please install it manually."
-        exit 1
-    fi
-fi
-
-
 # When this script is fetched from the 'beta' branch it should use the
 # latest prerelease artifact; when fetched from 'main' it should use the
 # latest stable release. Set here according to file branch.
@@ -41,50 +22,6 @@ if [ "$OS_TYPE" == "Linux" ]; then
     BINARY_NAME="Programs Manager/Programs Manager"
     VERSION_FILE_NAME="Programs Manager/version.txt"
 fi
-
-shell_quote() {
-    printf "%q" "$1"
-}
-
-ensure_unix_shortcut() {
-    local executable_path="$1"
-
-    if [ -z "$executable_path" ] || [ ! -x "$executable_path" ]; then
-        return 0
-    fi
-
-    if [ "$OS_TYPE" = "Linux" ]; then
-        local app_dir="${HOME}/.local/share/applications"
-        local shortcut_path="${app_dir}/${APP_SLUG}.desktop"
-        mkdir -p "$app_dir"
-        cat > "$shortcut_path" <<EOF
-[Desktop Entry]
-Type=Application
-Version=1.0
-Name=${APP_NAME}
-Exec="${executable_path}"
-Terminal=false
-Categories=Utility;Security;
-StartupWMClass=${APP_SLUG}
-EOF
-        chmod +x "$shortcut_path"
-        echo "[programs-manager] Shortcut created: $shortcut_path"
-    elif [ "$OS_TYPE" = "Darwin" ]; then
-        local app_dir="${HOME}/Applications"
-        local shortcut_path="${app_dir}/${APP_NAME}.command"
-        local executable_dir
-        executable_dir="$(dirname "$executable_path")"
-        mkdir -p "$app_dir"
-        cat > "$shortcut_path" <<EOF
-#!/usr/bin/env bash
-# ${APP_SLUG}
-cd $(shell_quote "$executable_dir")
-exec $(shell_quote "$executable_path")
-EOF
-        chmod +x "$shortcut_path"
-        echo "[programs-manager] Shortcut created: $shortcut_path"
-    fi
-}
 
 resolve_local_build() {
     local source_path
@@ -242,7 +179,6 @@ download_and_install() {
 LOCAL_BUILD_PATH="$(resolve_local_build 2>/dev/null || true)"
 if [ -n "$LOCAL_BUILD_PATH" ]; then
     echo "[programs-manager] Local build found: $LOCAL_BUILD_PATH"
-    ensure_unix_shortcut "$LOCAL_BUILD_PATH"
     exec "$LOCAL_BUILD_PATH"
 fi
 
@@ -294,7 +230,6 @@ else
 fi
 
 # Executa
-ensure_unix_shortcut "$INSTALL_ROOT/$BINARY_NAME"
 exec "$INSTALL_ROOT/$BINARY_NAME"
 
 # Fecha o terminal do shell (Se estiver rodando via terminal)

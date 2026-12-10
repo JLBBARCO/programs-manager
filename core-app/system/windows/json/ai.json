@@ -18,6 +18,12 @@
     "checkbox": false
   },
   {
+    "name": "Codex CLI",
+    "type": "install",
+    "id": "OpenAI.Codex",
+    "checkbox": false
+  },
+  {
     "name": "Github Copilot",
     "type": "install",
     "id": "GitHub.CopilotApp",
@@ -27,6 +33,12 @@
     "name": "Manus AI",
     "type": "install",
     "id": "9PHV7M7V4S5L",
+    "checkbox": false
+  },
+  {
+    "name": "Gemini for Desktop",
+    "type": "install",
+    "id": "Google.GeminiDesktop",
     "checkbox": false
   }
 ]

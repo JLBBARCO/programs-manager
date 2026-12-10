@@ -6,13 +6,14 @@ from time import sleep
 
 from lib.log import info as log_info, warning as log_warning, error as log_error
 from lib.system import name as system_name
-from . import bios_shortcut, clear_temp_files, correctly_internal_drive, dark_mode, essential_programs_initialization, notifications, video_drivers, update_programs, rainmeter, motherboard_drivers
+from . import bios_shortcut, clear_temp_files, correctly_internal_drive, dark_mode, essential_programs_initialization, notifications, video_drivers, rainmeter, motherboard_drivers, update_programs
 from .essential_programs_initialization import (
     disable_startup_programs,
     enable_startup_whitelist,
     essentials_programs_whitelist,
     save_startup_keys,
 )
+from lib.execution import ExecutionCancelled, is_cancelled, run
 
 STARTUP_MODULE_FOR_FUNCTION = {
     'disable_startup_programs': 'essential_programs_initialization',
@@ -50,7 +51,7 @@ def _restart_windows_explorer() -> None:
         return
 
     try:
-        subprocess.run(
+        run(
             ["taskkill", "/f", "/im", "explorer.exe"],
             capture_output=True,
             text=True,
@@ -103,6 +104,9 @@ def functions(item):
             func()
         else:
             log_warning(f"Function not found or not callable: {display_name} ({func_name})")
+
+        if is_cancelled():
+            return
 
         sleep(1)
 

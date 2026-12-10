@@ -3,13 +3,6 @@ $owner = "JLBBARCO"
 $repo = "programs-manager"
 
 
-# Install Python 3.12 if not present
-if (-not (Get-Command python3.12 -ErrorAction SilentlyContinue)) {
-    Write-Host "[programs-manager] Python 3.12 not found. Installing..."
-    winget install --id=Python.Python.3.12 -e --source winget
-}
-
-
 # Set this script's branch. When this file is fetched from:
 #  - https://raw.githubusercontent.com/JLBBARCO/programs-manager/main/run.ps1  -> set to 'main'
 #  - https://raw.githubusercontent.com/JLBBARCO/programs-manager/beta/run.ps1 -> set to 'beta'
@@ -43,7 +36,6 @@ if ($architecture -in @('x86', 'i386', 'i686')) {
 $installRoot = Join-Path $env:USERPROFILE ".programs-manager"
 $expectedExePath = Join-Path $installRoot "Programs Manager\Programs Manager.exe"
 $expectedVersionPath = Join-Path $installRoot "Programs Manager\version.txt"
-$appName = "Programs Manager"
 
 Write-Host "[programs-manager] Script em execução: $PSCommandPath"
 
@@ -175,41 +167,6 @@ function Install-LatestRelease {
     Remove-Item $zipTemp -Force
 }
 
-function Set-WindowsShortcuts {
-    param(
-        [string]$ExePath
-    )
-
-    if (-not $ExePath -or -not (Test-Path $ExePath)) {
-        return
-    }
-
-    $shortcutDirectories = @()
-    if ($env:APPDATA) {
-        $shortcutDirectories += Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs"
-    }
-    if ($env:USERPROFILE) {
-        $shortcutDirectories += Join-Path $env:USERPROFILE "Desktop"
-    }
-
-    foreach ($shortcutDirectory in $shortcutDirectories) {
-        try {
-            New-Item -ItemType Directory -Path $shortcutDirectory -Force | Out-Null
-            $shortcutPath = Join-Path $shortcutDirectory "$appName.lnk"
-            $shell = New-Object -ComObject WScript.Shell
-            $shortcut = $shell.CreateShortcut($shortcutPath)
-            $shortcut.TargetPath = $ExePath
-            $shortcut.Arguments = ""
-            $shortcut.WorkingDirectory = Split-Path -Parent $ExePath
-            $shortcut.IconLocation = $ExePath
-            $shortcut.Save()
-            Write-Host "[programs-manager] Shortcut created: $shortcutPath"
-        } catch {
-            Write-Host "[programs-manager] Failed to create shortcut in '$shortcutDirectory': $_" -ForegroundColor Yellow
-        }
-    }
-}
-
 function Resolve-LocalBuildPath {
     # Try to find the local build from the project directory
     # When script is executed via iex, $PSCommandPath may be null; use $MyInvocation as fallback
@@ -316,6 +273,17 @@ if (-not $exePath -or -not (Test-Path $exePath)) {
 # 3. Executa o binário diretamente (Sem Python, sem VENV)
 Write-Host "[programs-manager] Running..."
 Write-Host "[programs-manager] Executable: $exePath"
-Set-WindowsShortcuts -ExePath $exePath
 $exeWorkingDirectory = Split-Path -Parent $exePath
-Start-Process -FilePath $exePath -WorkingDirectory $exeWorkingDirectory
+try {
+    Start-Process -FilePath $exePath -WorkingDirectory $exeWorkingDirectory -ErrorAction Stop
+} catch {
+    $signature = Get-AuthenticodeSignature -LiteralPath $exePath -ErrorAction SilentlyContinue
+    $signer = if ($signature.SignerCertificate) { $signature.SignerCertificate.Subject } else { 'sem certificado' }
+
+    Write-Host "[programs-manager] O Windows bloqueou a execução do aplicativo." -ForegroundColor Red
+    Write-Host "[programs-manager] Política de Controle de Aplicativo detectada ao iniciar: $exePath" -ForegroundColor Yellow
+    Write-Host "[programs-manager] Assinatura: $($signature.Status); publicador: $signer" -ForegroundColor Yellow
+    Write-Host "[programs-manager] Peça ao administrador para permitir o publicador/hash deste executável na política do Windows." -ForegroundColor Yellow
+    Write-Host "[programs-manager] Alternativa para desenvolvimento: python core-app/main.py" -ForegroundColor Yellow
+    throw "O Windows bloqueou o executável por uma política de Controle de Aplicativo."
+}
