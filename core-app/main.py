@@ -2,13 +2,6 @@
 from pathlib import Path
 import customtkinter as ctk
 import sys
-# Internal Libs
-from lib.screens import options
-from lib.log import info
-from lib.functions import notifications
-from lib.execution import cancel_all
-
-
 if getattr(sys, "frozen", False):
     runtime_root = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
 else:
@@ -16,6 +9,11 @@ else:
 if str(runtime_root) not in sys.path:
     sys.path.insert(0, str(runtime_root))
 
+# Internal Libs
+from lib.screens import options
+from lib.log import info
+from lib.functions import notifications
+from lib.execution import cancel_all
 
 class App(ctk.CTk):
     info('Start system')
@@ -24,7 +22,7 @@ class App(ctk.CTk):
         ctk.set_appearance_mode("system")
         self.grid_rowconfigure(0, weight=1)
         self.grid_columnconfigure(0, weight=1)
-        self.resizable(False, False)
+        self.resizable(True, True)
         self.title("Programs Manager")
         self.closed_by_user = False
         self.protocol("WM_DELETE_WINDOW", self.close_program)

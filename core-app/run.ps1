@@ -36,7 +36,6 @@ if ($architecture -in @('x86', 'i386', 'i686')) {
 $installRoot = Join-Path $env:USERPROFILE ".programs-manager"
 $expectedExePath = Join-Path $installRoot "Programs Manager\Programs Manager.exe"
 $expectedVersionPath = Join-Path $installRoot "Programs Manager\version.txt"
-$appName = "Programs Manager"
 
 Write-Host "[programs-manager] Script em execução: $PSCommandPath"
 
@@ -168,41 +167,6 @@ function Install-LatestRelease {
     Remove-Item $zipTemp -Force
 }
 
-function Set-WindowsShortcuts {
-    param(
-        [string]$ExePath
-    )
-
-    if (-not $ExePath -or -not (Test-Path $ExePath)) {
-        return
-    }
-
-    $shortcutDirectories = @()
-    if ($env:APPDATA) {
-        $shortcutDirectories += Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs"
-    }
-    if ($env:USERPROFILE) {
-        $shortcutDirectories += Join-Path $env:USERPROFILE "Desktop"
-    }
-
-    foreach ($shortcutDirectory in $shortcutDirectories) {
-        try {
-            New-Item -ItemType Directory -Path $shortcutDirectory -Force | Out-Null
-            $shortcutPath = Join-Path $shortcutDirectory "$appName.lnk"
-            $shell = New-Object -ComObject WScript.Shell
-            $shortcut = $shell.CreateShortcut($shortcutPath)
-            $shortcut.TargetPath = $ExePath
-            $shortcut.Arguments = ""
-            $shortcut.WorkingDirectory = Split-Path -Parent $ExePath
-            $shortcut.IconLocation = $ExePath
-            $shortcut.Save()
-            Write-Host "[programs-manager] Shortcut created: $shortcutPath"
-        } catch {
-            Write-Host "[programs-manager] Failed to create shortcut in '$shortcutDirectory': $_" -ForegroundColor Yellow
-        }
-    }
-}
-
 function Resolve-LocalBuildPath {
     # Try to find the local build from the project directory
     # When script is executed via iex, $PSCommandPath may be null; use $MyInvocation as fallback
@@ -309,7 +273,6 @@ if (-not $exePath -or -not (Test-Path $exePath)) {
 # 3. Executa o binário diretamente (Sem Python, sem VENV)
 Write-Host "[programs-manager] Running..."
 Write-Host "[programs-manager] Executable: $exePath"
-Set-WindowsShortcuts -ExePath $exePath
 $exeWorkingDirectory = Split-Path -Parent $exePath
 try {
     Start-Process -FilePath $exePath -WorkingDirectory $exeWorkingDirectory -ErrorAction Stop

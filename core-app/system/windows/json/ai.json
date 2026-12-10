@@ -18,6 +18,12 @@
     "checkbox": false
   },
   {
+    "name": "Codex CLI",
+    "type": "install",
+    "id": "OpenAI.Codex",
+    "checkbox": false
+  },
+  {
     "name": "Github Copilot",
     "type": "install",
     "id": "GitHub.CopilotApp",

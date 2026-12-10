@@ -1,6 +1,7 @@
 # User data
 %userprofile%/
 *.iml
+.programs-manager/
 
 # Dependencies
 **/node_modules

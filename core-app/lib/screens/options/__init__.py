@@ -40,29 +40,26 @@ class OptionsScreen(ctk.CTkFrame):
         self.pack(fill="both", expand=True)
 
         self.main_frame = ctk.CTkFrame(self)
-        self.main_frame.pack(padx=10, pady=10, fill='both')
+        self.main_frame.pack(padx=10, pady=10, fill='both', expand=True)
 
-        self.options_frame = ctk.CTkFrame(self.main_frame)
-        self.options_frame.pack(padx=10, pady=10, side='top')
+        self.options_frame = ctk.CTkFrame(self.main_frame, fg_color='transparent')
+        self.options_frame.pack(padx=10, pady=10, side='top', fill='x')
+        for column in range(3):
+            self.options_frame.grid_columnconfigure(column, weight=1)
 
         self.install_option = ctk.CTkButton(self.options_frame, text='Install', command=self.show_install_options)
-        self.install_option.pack(padx=10, pady=10, side='left')
+        self.install_option.grid(row=0, column=0, padx=5, pady=5, sticky='ew')
 
         self.uninstall_option = ctk.CTkButton(self.options_frame, text='Uninstall', command=self.show_uninstall_options)
-        self.uninstall_option.pack(padx=10, pady=10, side='left')
+        self.uninstall_option.grid(row=0, column=1, padx=5, pady=5, sticky='ew')
 
         self.function_options = ctk.CTkButton(self.options_frame, text='Functions', command=self.show_function_options)
-        self.function_options.pack(padx=10, pady=10, side='left')
+        self.function_options.grid(row=0, column=2, padx=5, pady=5, sticky='ew')
+        self.update_options_button('install_option')
 
         self.data_frame = ctk.CTkScrollableFrame(self.main_frame, width=800, height=400)
         self.data_frame.pack(padx=10, pady=10, fill='both', expand=True)
         self.data_frame.grid_rowconfigure(0, weight=1)
-        self.data_frame.grid_columnconfigure(0, weight=1)
-        self.data_frame.grid_columnconfigure(1, weight=1)
-        self.data_frame.grid_columnconfigure(2, weight=1)
-        self.data_frame.grid_columnconfigure(3, weight=1)
-        self.data_frame.grid_columnconfigure(4, weight=1)
-        self.data_frame.grid_columnconfigure(5, weight=1)
 
         self.ai_area = ctk.CTkFrame(self.data_frame)
 
@@ -134,12 +131,18 @@ class OptionsScreen(ctk.CTkFrame):
         self.button_run = ctk.CTkButton(self, text='Run', command=self.run)
         self.button_run.pack(padx=10, pady=10, anchor='se', side='right')
 
+        self.switch_update = ctk.CTkSwitch(self, text='Update All Programs')
+        self.switch_update.pack(padx=10, pady=10, anchor='se', side='right')
+        self.switch_update.select()  # Default to selected
+
         self.update()
 
         self.json_data = {}
         self.installed_programs = []
         self._display_mode = 'install'
+        self._layout_columns = None
         self._package_executor = ThreadPoolExecutor(max_workers=1)
+        self.data_frame.bind('<Configure>', self._on_data_frame_resize)
 
         self._is_loading = False
         self._loading_install_json = True
@@ -162,6 +165,69 @@ class OptionsScreen(ctk.CTkFrame):
         self.update_idletasks()
 
 
+    def update_options_button(self, selected_button):
+        buttons = {
+            'install_option': self.install_option,
+            'uninstall_option': self.uninstall_option,
+            'function_option': self.function_options,
+        }
+        for name, button in buttons.items():
+            selected = name == selected_button
+            button.configure(
+                fg_color=('#2563EB', '#3B82F6') if selected else ('gray85', 'gray25'),
+                hover_color=('#1D4ED8', '#2563EB') if selected else ('gray75', 'gray30'),
+                text_color=('white', 'white') if selected else ('gray20', 'gray90'),
+                border_color=('#1D4ED8', '#2563EB') if selected else ('gray70', 'gray35'),
+                border_width=1,
+                corner_radius=8,
+                height=36,
+                font=ctk.CTkFont(weight='bold' if selected else 'normal'),
+            )
+
+    def _configure_data_grid(self, columns):
+        for column in range(len(install_json_files)):
+            self.data_frame.grid_columnconfigure(column, weight=1 if column < columns else 0)
+
+    def _on_data_frame_resize(self, _event):
+        if self._display_mode == 'install':
+            self._layout_install_areas()
+
+    def _layout_install_areas(self, force=False):
+        visible_areas = []
+        seen_areas = set()
+        for json_file in install_json_files:
+            area = json_file['area']
+            if (
+                area in seen_areas
+                or name() not in json_file['system']
+                or json_file['name'] not in self.json_data
+            ):
+                continue
+            frame = getattr(self, area, None)
+            if frame is not None:
+                visible_areas.append(frame)
+                seen_areas.add(area)
+
+        width = self.data_frame.winfo_width()
+        if width <= 1:
+            width = self.data_frame.winfo_reqwidth()
+        columns = max(1, width // 260)
+        if not force and columns == self._layout_columns:
+            return len(visible_areas)
+
+        self._configure_data_grid(columns)
+        for index, frame in enumerate(visible_areas):
+            frame.grid(
+                row=index // columns,
+                column=index % columns,
+                padx=10,
+                pady=10,
+                sticky='nsew',
+            )
+        self._layout_columns = columns
+        return len(visible_areas)
+
+
     def _is_alive(self):
         try:
             return bool(self.winfo_exists())
@@ -170,7 +236,6 @@ class OptionsScreen(ctk.CTkFrame):
 
 
     def load_json_install_files(self):
-        self.json_numb_read = 0
         self.json_data_read = {}
 
         self._loading_install_json = True
@@ -202,10 +267,6 @@ class OptionsScreen(ctk.CTkFrame):
                         return
                     try:
                         area_frame = getattr(self, json_file['area'])
-                        row = self.json_numb_read // 3
-                        col = self.json_numb_read % 3
-                        area_frame.grid(row=row, column=col, padx=10, pady=10, sticky='news')
-                        self.json_numb_read += 1
                     except AttributeError as e:
                         error(f"Failed to access area frame for {json_file['name']}: {e}")
                         continue
@@ -214,7 +275,12 @@ class OptionsScreen(ctk.CTkFrame):
                     self.generate_checkboxes(data, area_frame, json_file['name'])
 
             if self._is_alive():
-                self.message_label.configure(text=f"Loaded {self.json_numb_read} JSON files successfully.")
+                if self._display_mode == 'install':
+                    self._show_install_areas()
+                else:
+                    self.message_label.configure(
+                        text=f"Loaded {len(self.json_data_read)} JSON files successfully."
+                    )
         finally:
             self._loading_install_json = False
             if self._is_alive():
@@ -241,12 +307,11 @@ class OptionsScreen(ctk.CTkFrame):
                     checkbox.configure(command=create_callback(category_name, idx, checkbox))
                     if item.get('checkbox', False):
                         checkbox.select()
-                    checkbox.pack(padx=10, pady=5, anchor='w')
+                    checkbox.pack(padx=10, pady=5, fill='x')
 
 
     def load_json_function_files(self):
         """Load JSON function files and generate UI elements"""
-        self.json_numb_read = 0
         self._loading_function_json = True
         self._update_loading_state()
 
@@ -375,8 +440,10 @@ class OptionsScreen(ctk.CTkFrame):
 
     def _show_checkbox_list(self, title, data, category_name):
         self._clear_data_frame()
+        self._configure_data_grid(1)
+        self._layout_columns = None
         frame = ctk.CTkFrame(self.data_frame)
-        frame.grid(row=0, column=0, padx=10, pady=10, sticky='news')
+        frame.grid(row=0, column=0, padx=10, pady=10, sticky='nsew')
         self._temporary_frame = frame
         ctk.CTkLabel(frame, text=title).pack(padx=10, pady=10, anchor='center')
         self.json_data[category_name] = data
@@ -384,39 +451,40 @@ class OptionsScreen(ctk.CTkFrame):
 
     def _show_install_areas(self):
         self._clear_data_frame()
-        visible_index = 0
-        for json_file in install_json_files:
-            if name() not in json_file['system'] or json_file['name'] not in self.json_data:
-                continue
-            area_frame = getattr(self, json_file['area'], None)
-            if area_frame is None:
-                continue
-            area_frame.grid(row=visible_index // 3, column=visible_index % 3, padx=10, pady=10, sticky='news')
-            visible_index += 1
+        self._layout_columns = None
+        visible_index = self._layout_install_areas(force=True)
         self.message_label.configure(text=f"Loaded {visible_index} install categories.")
 
     def show_install_options(self):
+        self.data_frame._parent_canvas.yview_moveto(0)
         self._display_mode = 'install'
         self._show_install_areas()
+        self.update_options_button('install_option')
 
 
     def show_uninstall_options(self):
+        self.data_frame._parent_canvas.yview_moveto(0)
         self._display_mode = 'uninstall'
         if not self.installed_programs:
             self.message_label.configure(text='Installed programs are still loading.')
             return
         self._show_checkbox_list('Installed Programs', self.installed_programs, 'Uninstall Programs')
+        self.update_options_button('uninstall_option')
 
 
     def show_function_options(self):
+        self.data_frame._parent_canvas.yview_moveto(0)
         self._display_mode = 'function'
         self._show_checkbox_list('Functions', self.json_data.get('Functions', []), 'Functions')
+        self.update_options_button('function_option')
 
 
     def run(self):
         if not self._is_alive():
             return
         self.activate_checkboxes = self.get_selected_options()
+        if self.switch_update.get():
+            self.activate_checkboxes.append({'name': 'Update All Programs', 'type': 'function', 'id': 'update_programs', 'checkbox': True})
         if not self.activate_checkboxes:
             warning('No options selected to run.')
             error_notification('Programs Manager', 'No options selected to run.')
