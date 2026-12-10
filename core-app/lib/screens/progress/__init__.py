@@ -14,24 +14,30 @@ class ProgressScreen(ctk.CTkFrame):
         self.pack(fill="both", expand=True)
         
         self.main_frame = ctk.CTkFrame(self)
-        self.main_frame.pack(padx=10, pady=10, fill='both')
+        self.main_frame.pack(padx=10, pady=10, fill='both', expand=True)
 
-        self.progress_bar = ctk.CTkProgressBar(self.main_frame, width=400, height=20)
-        self.progress_bar.pack(padx=10, pady=10, side='top')
+        self.progress_bar = ctk.CTkProgressBar(self.main_frame, height=20, mode='indeterminate')
+        self.progress_bar.pack(padx=10, pady=10, side='top', fill='x')
 
         self.progress_label = ctk.CTkLabel(self.main_frame, text="Progress: 0%")
-        self.progress_label.pack(padx=10, pady=10, side='top')
+        self.progress_label.pack(padx=10, pady=10, side='top', fill='x')
 
         self.progress_info_label = ctk.CTkLabel(self.main_frame, text="Info: Waiting for progress...")
-        self.progress_info_label.pack(padx=10, pady=10, side='top')
+        self.progress_info_label.pack(padx=10, pady=10, side='top', fill='x')
 
         self.message_label = ctk.CTkLabel(self.main_frame)
+        self.main_frame.bind('<Configure>', self._on_main_frame_resize, add='+')
         self._close_countdown = None
         self._close_scheduled = False
 
         self.progress_bar.set(0)
+        self.progress_bar.start()
         self.after(0, lambda: self.pipeline_executions(options_array))
 
+    def _on_main_frame_resize(self, event):
+        wraplength = max(1, event.width - 40)
+        for label in (self.progress_label, self.progress_info_label, self.message_label):
+            label.configure(wraplength=wraplength)
 
     def pipeline_executions(self, options_array):
         if not options_array:
@@ -83,11 +89,13 @@ class ProgressScreen(ctk.CTkFrame):
 
     def _apply_progress(self, value, message):
         percentage = int(value * 100)
-        self.progress_bar.set(value)
         self.progress_label.configure(text=f'Progress: {percentage}%')
         self.progress_info_label.configure(text=f'Info: {message}')
 
         if value >= 1 and not self._close_scheduled:
+            self.progress_bar.stop()
+            self.progress_bar.configure(mode='determinate')
+            self.progress_bar.set(1)
             self._close_scheduled = True
             info("Pipeline completed successfully.")
             self.after(0, self.close_program)
