@@ -106,7 +106,7 @@ class ProgressScreen(ctk.CTkFrame):
             return
 
         self.message_label.pack(padx=10, pady=10, side='top')
-        self._close_countdown = 10
+        self._close_countdown = 60
         self._update_close_message()
 
     def _update_close_message(self):
