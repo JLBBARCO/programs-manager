@@ -94,6 +94,7 @@ class OptionsScreen(ctk.CTkFrame):
         self.imaging_area = ctk.CTkFrame(self.data_frame)
 
         self.imaging_area_title = ctk.CTkLabel(self.imaging_area, text='Imaging')
+        self.imaging_area_title.pack(padx=10, pady=10, anchor='center', side='top')
 
         self.media_area = ctk.CTkFrame(self.data_frame)
 
@@ -141,8 +142,8 @@ class OptionsScreen(ctk.CTkFrame):
         self.installed_programs = []
         self._display_mode = 'install'
         self._layout_columns = None
-        self._package_executor = ThreadPoolExecutor(max_workers=1)
-        self.data_frame.bind('<Configure>', self._on_data_frame_resize)
+        self._package_executor = ThreadPoolExecutor(max_workers=3)
+        self.data_frame.bind('<Configure>', self._on_data_frame_resize, add='+')
 
         self._is_loading = False
         self._loading_install_json = True
@@ -236,51 +237,80 @@ class OptionsScreen(ctk.CTkFrame):
 
 
     def load_json_install_files(self):
-        self.json_data_read = {}
-
+        if not self._is_alive():
+            return
         self._loading_install_json = True
         self._update_loading_state()
+        self.message_label.configure(text='Loading install JSON files...')
         try:
+            future = self._package_executor.submit(self._fetch_json_files, install_json_files)
+        except Exception as exception:
+            self._loading_install_json = False
+            self._update_loading_state()
+            error(f"Failed to load install JSON files: {exception}")
+            self.message_label.configure(text='Could not load install options.')
+            return
+        future.add_done_callback(
+            lambda completed: self._schedule_json_load_finish(completed, self._finish_install_json_load)
+        )
+
+    @staticmethod
+    def _fetch_json_files(json_files):
+        with ThreadPoolExecutor(max_workers=min(4, len(json_files))) as executor:
+            results = executor.map(OptionsScreen._fetch_json_file, json_files)
+            return {
+                json_file['name']: data
+                for json_file, data in zip(json_files, results)
+                if data is not None
+            }
+
+    @staticmethod
+    def _fetch_json_file(json_file):
+        if name() not in json_file['system']:
+            return None
+        try:
+            data = read_external_json(json_file['file'])
+            if data is None:
+                raise ValueError('Remote JSON data is unavailable')
+            info(f"Loaded {json_file['name']} JSON file successfully.")
+            return data
+        except Exception as exception:
+            error(f"Failed to load {json_file['name']} JSON file: {exception}")
+            return None
+
+    def _schedule_json_load_finish(self, future, callback):
+        try:
+            self.after(0, callback, future)
+        except tk.TclError:
+            return
+
+    def _finish_install_json_load(self, future):
+        if not self._is_alive():
+            return
+        try:
+            self.json_data_read = future.result()
             for json_file in install_json_files:
-                if not self._is_alive():
-                    return
-                if name() in json_file['system']:
-                    try:
-                        if not self._is_alive():
-                            return
-                        self.message_label.configure(text=f"Loading {json_file['name']} JSON file...")
-                        self.update()
-                        data = read_external_json(json_file['file'])
-                        if not self._is_alive():
-                            return
-                        if data is None:
-                            raise ValueError('Remote JSON data is unavailable')
-                        self.json_data_read[json_file['name']] = data
+                category = json_file['name']
+                if category not in self.json_data_read:
+                    continue
+                try:
+                    area_frame = getattr(self, json_file['area'])
+                except AttributeError as exception:
+                    error(f"Failed to access area frame for {category}: {exception}")
+                    continue
+                data = self.json_data_read[category]
+                self.json_data[category] = data
+                self.generate_checkboxes(data, area_frame, category)
 
-                        info(f"Loaded {json_file['name']} JSON file successfully.")
-
-                    except Exception as e:
-                        error(f"Failed to load {json_file['name']} JSON file: {e}")
-                        continue
-
-                    if not self._is_alive():
-                        return
-                    try:
-                        area_frame = getattr(self, json_file['area'])
-                    except AttributeError as e:
-                        error(f"Failed to access area frame for {json_file['name']}: {e}")
-                        continue
-
-                    self.json_data[json_file['name']] = data
-                    self.generate_checkboxes(data, area_frame, json_file['name'])
-
-            if self._is_alive():
-                if self._display_mode == 'install':
-                    self._show_install_areas()
-                else:
-                    self.message_label.configure(
-                        text=f"Loaded {len(self.json_data_read)} JSON files successfully."
-                    )
+            if self._display_mode == 'install':
+                self._show_install_areas()
+            else:
+                self.message_label.configure(
+                    text=f"Loaded {len(self.json_data_read)} JSON files successfully."
+                )
+        except Exception as exception:
+            error(f"Failed to finish loading install JSON files: {exception}")
+            self.message_label.configure(text='Could not load install options.')
         finally:
             self._loading_install_json = False
             if self._is_alive():
@@ -312,30 +342,31 @@ class OptionsScreen(ctk.CTkFrame):
 
     def load_json_function_files(self):
         """Load JSON function files and generate UI elements"""
+        if not self._is_alive():
+            return
         self._loading_function_json = True
         self._update_loading_state()
-
+        self.message_label.configure(text='Loading Functions JSON file...')
         try:
-            for json_file in functions_json_files:
-                if not self._is_alive():
-                    return
-                if name() in json_file['system']:
-                    try:
-                        if not self._is_alive():
-                            return
-                        self.message_label.configure(text=f"Loading {json_file['name']} JSON file...")
-                        data = read_external_json(json_file['file'])
-                        if not self._is_alive():
-                            return
-                        if data is None:
-                            raise ValueError('Remote JSON data is unavailable')
+            future = self._package_executor.submit(self._fetch_json_files, functions_json_files)
+        except Exception as exception:
+            self._loading_function_json = False
+            self._update_loading_state()
+            error(f"Failed to load function JSON files: {exception}")
+            self.message_label.configure(text='Could not load functions.')
+            return
+        future.add_done_callback(
+            lambda completed: self._schedule_json_load_finish(completed, self._finish_function_json_load)
+        )
 
-                        info(f"Loaded {json_file['name']} JSON file successfully.")
-                        self.json_data[json_file['name']] = data
-
-                    except Exception as e:
-                        error(f"Failed to load {json_file['name']} JSON file: {e}")
-                        continue
+    def _finish_function_json_load(self, future):
+        if not self._is_alive():
+            return
+        try:
+            self.json_data.update(future.result())
+        except Exception as exception:
+            error(f"Failed to finish loading function JSON files: {exception}")
+            self.message_label.configure(text='Could not load functions.')
         finally:
             self._loading_function_json = False
             if self._is_alive():
@@ -366,13 +397,13 @@ class OptionsScreen(ctk.CTkFrame):
     def _finish_installed_programs_load(self, future):
         if not self._is_alive():
             return
+        loaded = False
         try:
             self.installed_programs = future.result()
+            loaded = True
             if not self._is_alive():
                 return
             self.message_label.configure(text=f"Loaded {len(self.installed_programs)} installed programs.")
-            if self._display_mode == 'uninstall':
-                self.show_uninstall_options()
         except Exception as exception:
             error(f"Failed to load installed programs: {exception}")
             if self._is_alive():
@@ -381,6 +412,8 @@ class OptionsScreen(ctk.CTkFrame):
             self._loading_installed_programs = False
             if self._is_alive():
                 self._update_loading_state()
+                if loaded and self._display_mode == 'uninstall':
+                    self.show_uninstall_options()
 
     def _list_installed_programs(self):
         if name() == 'Windows' and shutil.which('winget'):
@@ -409,7 +442,7 @@ class OptionsScreen(ctk.CTkFrame):
             value = fields[0].strip() if fields else ''
             if value and value.lower() not in seen:
                 seen.add(value.lower())
-                packages.append({'name': value, 'id': value, 'checkbox': False})
+                packages.append({'name': value, 'id': value, 'type': 'uninstall', 'checkbox': False})
         return sorted(packages, key=lambda item: item['name'].lower())
 
     @staticmethod
@@ -426,7 +459,7 @@ class OptionsScreen(ctk.CTkFrame):
             if package_id.lower() in {'id', 'id.', 'source', 'fonte'} or package_id.lower() in seen:
                 continue
             seen.add(package_id.lower())
-            packages.append({'name': columns[0].strip(), 'id': package_id, 'checkbox': False})
+            packages.append({'name': columns[0].strip(), 'id': package_id, 'type': 'uninstall', 'checkbox': False})
         return sorted(packages, key=lambda item: item['name'].lower())
 
     def _clear_data_frame(self):
@@ -456,27 +489,29 @@ class OptionsScreen(ctk.CTkFrame):
         self.message_label.configure(text=f"Loaded {visible_index} install categories.")
 
     def show_install_options(self):
-        self.data_frame._parent_canvas.yview_moveto(0)
         self._display_mode = 'install'
         self._show_install_areas()
         self.update_options_button('install_option')
+        self.data_frame._parent_canvas.yview_moveto(0)
 
 
     def show_uninstall_options(self):
-        self.data_frame._parent_canvas.yview_moveto(0)
         self._display_mode = 'uninstall'
-        if not self.installed_programs:
+        self.update_options_button('uninstall_option')
+        if self._loading_installed_programs:
             self.message_label.configure(text='Installed programs are still loading.')
             return
         self._show_checkbox_list('Installed Programs', self.installed_programs, 'Uninstall Programs')
-        self.update_options_button('uninstall_option')
+        if not self.installed_programs:
+            self.message_label.configure(text='No installed programs found.')
+        self.data_frame._parent_canvas.yview_moveto(0)
 
 
     def show_function_options(self):
-        self.data_frame._parent_canvas.yview_moveto(0)
         self._display_mode = 'function'
         self._show_checkbox_list('Functions', self.json_data.get('Functions', []), 'Functions')
         self.update_options_button('function_option')
+        self.data_frame._parent_canvas.yview_moveto(0)
 
 
     def run(self):

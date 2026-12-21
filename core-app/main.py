@@ -10,6 +10,7 @@ if str(runtime_root) not in sys.path:
     sys.path.insert(0, str(runtime_root))
 
 # Internal Libs
+from lib.privileges import ensure_elevated
 from lib.screens import options
 from lib.log import info
 from lib.functions import notifications
@@ -46,6 +47,7 @@ class App(ctk.CTk):
 
 if __name__ == "__main__":
     try:
+        ensure_elevated()
         app = App()
         app.mainloop()
         if not app.closed_by_user:

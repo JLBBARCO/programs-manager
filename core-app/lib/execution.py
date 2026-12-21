@@ -1,6 +1,5 @@
 import subprocess
 import threading
-import time
 
 
 class ExecutionCancelled(Exception):
@@ -43,17 +42,26 @@ def run(command, **kwargs):
         _active_process = process
 
     try:
-        while process.poll() is None:
+        while True:
             if is_cancelled():
-                process.terminate()
+                if process.poll() is None:
+                    try:
+                        process.terminate()
+                    except OSError:
+                        pass
                 try:
-                    process.wait(timeout=2)
+                    stdout, stderr = process.communicate(timeout=2)
                 except subprocess.TimeoutExpired:
                     process.kill()
+                    stdout, stderr = process.communicate()
                 raise ExecutionCancelled()
-            time.sleep(0.1)
 
-        stdout, stderr = process.communicate()
+            try:
+                stdout, stderr = process.communicate(timeout=0.1)
+                break
+            except subprocess.TimeoutExpired:
+                continue
+
         if is_cancelled():
             raise ExecutionCancelled()
         result = subprocess.CompletedProcess(command, process.returncode, stdout, stderr)
