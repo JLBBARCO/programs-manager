@@ -29,7 +29,7 @@ The core application detects Windows and Linux. Shortcut helper code includes ma
 
 ## Run a published release
 
-The launchers install or update the app in `C:\Program Files\Programs Manager` on Windows or `/opt/Programs Manager` on Linux, then start the executable. They do not create desktop or application-menu shortcuts. Run PowerShell as Administrator on Windows; on Linux, the launcher requests `sudo` only for installation.
+The launchers install or update the app in `%LOCALAPPDATA%\Programs Manager` on Windows or `/opt/Programs Manager` on Linux, then start the executable. They do not create desktop or application-menu shortcuts. The Windows launcher does not require Administrator privileges; on Linux, it requests `sudo` only for installation.
 
 On Windows, the published executable may be blocked by App Control, Windows Defender Application Control (WDAC), or an organizational AppLocker policy. The launcher cannot override those policies. An administrator must allow the executable's publisher or hash, or the application can be run from source instead:
 
@@ -41,7 +41,7 @@ The Windows release is Authenticode-signed when signing is configured for the bu
 
 **Windows PowerShell:**
 
-Run PowerShell as Administrator, then:
+Run PowerShell, then:
 
 ```powershell
 irm https://raw.githubusercontent.com/JLBBARCO/programs-manager/main/core-app/run.ps1 | iex

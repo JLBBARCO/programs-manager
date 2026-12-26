@@ -32,7 +32,7 @@ if ($architecture -in @('x86', 'i386', 'i686')) {
     $assetName = "programs-manager-windows-x64.zip"
 }
 
-$installRoot = [Environment]::GetFolderPath('ProgramFiles')
+$installRoot = [Environment]::GetFolderPath('LocalApplicationData')
 $appDirectory = Join-Path $installRoot "Programs Manager"
 $expectedExePath = Join-Path $appDirectory "Programs Manager.exe"
 $expectedVersionPath = Join-Path $appDirectory "version.txt"
@@ -233,17 +233,19 @@ if (-not $exePath) {
             if ($RequestedVersion) {
                 throw "Could not install requested version $RequestedVersion. The current installation was not started."
             }
-            Write-Host "[programs-manager] Trying to compile locally..." -ForegroundColor Yellow
 
             $scriptPath = if ($PSCommandPath) { $PSCommandPath } else { $MyInvocation.MyCommand.Path }
-            if ($scriptPath) {
-                $scriptDir = Split-Path -Parent $scriptPath
-                $buildScript = Join-Path $scriptDir "build.bat"
-                if (Test-Path $buildScript) {
-                    Write-Host "[programs-manager] Run build.bat..."
-                    & $buildScript
-                    $exePath = Resolve-LocalBuildPath
-                }
+            if (-not $scriptPath) {
+                throw "Download failed, and local compilation is unavailable when the launcher is run via irm | iex. $_"
+            }
+
+            Write-Host "[programs-manager] Trying to compile locally..." -ForegroundColor Yellow
+            $scriptDir = Split-Path -Parent $scriptPath
+            $buildScript = Join-Path $scriptDir "build.bat"
+            if (Test-Path $buildScript) {
+                Write-Host "[programs-manager] Run build.bat..."
+                & $buildScript
+                $exePath = Resolve-LocalBuildPath
             }
         }
     } else {
