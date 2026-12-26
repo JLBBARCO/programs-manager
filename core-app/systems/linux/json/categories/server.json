@@ -15,12 +15,6 @@
       "checkbox": false
     },
     {
-      "name": "Curl & Wget",
-      "type": "install",
-      "id": "curl wget",
-      "checkbox": false
-    },
-    {
       "name": "HTOP (Monitorização)",
       "type": "install",
       "id": "htop",
@@ -33,21 +27,9 @@
       "checkbox": false
     },
     {
-      "name": "Git",
-      "type": "install",
-      "id": "git",
-      "checkbox": false
-    },
-    {
       "name": "Nginx",
       "type": "install",
       "id": "nginx",
-      "checkbox": false
-    },
-    {
-      "name": "Docker",
-      "type": "install",
-      "id": "docker.io / docker",
       "checkbox": false
     },
     {

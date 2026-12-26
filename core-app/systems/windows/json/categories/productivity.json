@@ -1,0 +1,92 @@
+[
+  {
+    "name": "Adobe Acrobat",
+    "type": "install",
+    "id": "Adobe.Acrobat.Reader.64-bit",
+    "checkbox": false
+  },
+  {
+    "name": "Microsoft Office",
+    "type": "install",
+    "id": "Microsoft.Office",
+    "checkbox": false
+  },
+  {
+    "name": "LibreOffice",
+    "type": "install",
+    "id": "TheDocumentFoundation.LibreOffice",
+    "checkbox": false
+  },
+  {
+    "name": "Foxit Reader",
+    "type": "install",
+    "id": "Foxit.FoxitReader",
+    "checkbox": false
+  },
+  {
+    "name": "Postman",
+    "type": "install",
+    "id": "Postman.Postman",
+    "checkbox": false
+  },
+  {
+    "name": "Notion",
+    "type": "install",
+    "id": "Notion.Notion",
+    "checkbox": false
+  },
+  {
+    "name": "Obsidian",
+    "type": "install",
+    "id": "Obsidian.Obsidian",
+    "checkbox": false
+  },
+  {
+    "name": "Antropic Claude",
+    "type": "install",
+    "id": "Anthropic.Claude",
+    "checkbox": false
+  },
+  {
+    "name": "Antropic Claude Code",
+    "type": "install",
+    "id": "Anthropic.ClaudeCode",
+    "checkbox": false
+  },
+  {
+    "name": "Ollama",
+    "type": "install",
+    "id": "Ollama.Ollama",
+    "checkbox": false
+  },
+  {
+    "name": "Codex CLI",
+    "type": "install",
+    "id": "OpenAI.Codex",
+    "checkbox": false
+  },
+  {
+    "name": "Github Copilot",
+    "type": "install",
+    "id": "GitHub.CopilotApp",
+    "checkbox": false
+  },
+  {
+    "name": "Manus AI",
+    "type": "install",
+    "id": "9PHV7M7V4S5L",
+    "checkbox": false
+  },
+  {
+    "name": "Gemini for Desktop",
+    "type": "install",
+    "id": "Google.GeminiDesktop",
+    "checkbox": false
+  },
+  {
+    "name": "Google Antigravity",
+    "type": "install",
+    "id": "Google.Antigravity",
+    "checkbox": false
+  }
+]

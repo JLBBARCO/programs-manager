@@ -19,7 +19,8 @@ python3 -m PyInstaller --noconfirm --clean --onedir --windowed \
     --paths "." \
     --add-data "core-app/lib:lib" \
     --add-data "core-app/assets:assets" \
-    --add-data "core-app/system:system" \
+    --add-data "core-app/systems/linux:systems/linux" \
+    --add-data "core-app/locales:locales" \
     --collect-all customtkinter \
     --collect-all psutil \
     --noupx \
