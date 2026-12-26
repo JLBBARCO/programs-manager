@@ -16,5 +16,11 @@
     "type": "install",
     "id": "telegram-desktop",
     "checkbox": false
+  },
+  {
+    "name": "Discord",
+    "type": "install",
+    "id": "discord",
+    "checkbox": false
   }
 ]

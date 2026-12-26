@@ -32,10 +32,10 @@ if ($architecture -in @('x86', 'i386', 'i686')) {
     $assetName = "programs-manager-windows-x64.zip"
 }
 
-# Use the current user's profile directory (works on Windows reliably).
-$installRoot = Join-Path $env:USERPROFILE ".programs-manager"
-$expectedExePath = Join-Path $installRoot "Programs Manager\Programs Manager.exe"
-$expectedVersionPath = Join-Path $installRoot "Programs Manager\version.txt"
+$installRoot = [Environment]::GetFolderPath('ProgramFiles')
+$appDirectory = Join-Path $installRoot "Programs Manager"
+$expectedExePath = Join-Path $appDirectory "Programs Manager.exe"
+$expectedVersionPath = Join-Path $appDirectory "version.txt"
 
 Write-Host "[programs-manager] Script em execução: $PSCommandPath"
 
@@ -155,16 +155,31 @@ function Install-LatestRelease {
         throw "No compatible Windows application asset found in release '$($Release.tag_name)'. Expected '$assetName' or 'programs-manager-windows.zip'."
     }
 
-    $zipTemp = Join-Path $env:TEMP "aip_win.zip"
-    Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $zipTemp -UseBasicParsing
-
-    if (Test-Path $Root) {
-        Remove-Item -Path $Root -Recurse -Force
+    $appDirectory = Join-Path $Root "Programs Manager"
+    $zipTemp = Join-Path $appDirectory "aip_win_$PID.zip"
+    $extractTemp = Join-Path $env:TEMP "aip_win_extract_$([guid]::NewGuid().ToString('N'))"
+    try {
+        New-Item -ItemType Directory -Path $appDirectory -Force -ErrorAction Stop | Out-Null
+    } catch {
+        throw "Cannot create '$appDirectory'. Run PowerShell as Administrator. $_"
     }
-    New-Item -ItemType Directory -Path $Root -Force | Out-Null
 
-    Expand-Archive -Path $zipTemp -DestinationPath $Root -Force
-    Remove-Item $zipTemp -Force
+    try {
+        Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $zipTemp -UseBasicParsing -ErrorAction Stop
+
+        Expand-Archive -Path $zipTemp -DestinationPath $extractTemp -Force -ErrorAction Stop
+
+        $extractedApp = Join-Path $extractTemp "Programs Manager"
+        if (-not (Test-Path -Path $extractedApp -PathType Container)) {
+            throw "The downloaded archive does not contain the Programs Manager application directory."
+        }
+
+        Remove-Item -Path $appDirectory -Recurse -Force -ErrorAction Stop
+        Move-Item -Path $extractedApp -Destination $appDirectory -ErrorAction Stop
+    } finally {
+        Remove-Item -Path $zipTemp -Force -ErrorAction SilentlyContinue
+        Remove-Item -Path $extractTemp -Recurse -Force -ErrorAction SilentlyContinue
+    }
 }
 
 function Resolve-LocalBuildPath {
@@ -195,8 +210,6 @@ function Resolve-LocalBuildPath {
     return $null
 }
 
-New-Item -ItemType Directory -Path $installRoot -Force | Out-Null
-
 # 1. Try local build first only when no published version was requested.
 $exePath = if (-not $RequestedVersion) { Resolve-LocalBuildPath } else { $null }
 if ($exePath) {
@@ -205,7 +218,7 @@ if ($exePath) {
 
 # 2. If no local build, check whether the program is already installed
 if (-not $exePath) {
-    $installedExePath = Resolve-ExePath -Root $installRoot -ExpectedPath $expectedExePath
+    $installedExePath = Resolve-ExePath -Root $appDirectory -ExpectedPath $expectedExePath
 
     if (-not $installedExePath) {
         # 2a. Not installed yet -> download the requested or latest version
@@ -214,7 +227,7 @@ if (-not $exePath) {
         try {
             $release = Get-LatestRelease -Branch $ScriptBranch
             Install-LatestRelease -Release $release -Root $installRoot
-            $exePath = Resolve-ExePath -Root $installRoot -ExpectedPath $expectedExePath
+            $exePath = Resolve-ExePath -Root $appDirectory -ExpectedPath $expectedExePath
         } catch {
             Write-Host "[programs-manager] Error downloading: $_" -ForegroundColor Yellow
             if ($RequestedVersion) {
@@ -246,12 +259,12 @@ if (-not $exePath) {
             if (-not $localVersion) {
                 Write-Host "[programs-manager] version.txt not found in the installed copy. Installing version $targetVersion..."
                 Install-LatestRelease -Release $release -Root $installRoot
-                $exePath = Resolve-ExePath -Root $installRoot -ExpectedPath $expectedExePath
+                $exePath = Resolve-ExePath -Root $appDirectory -ExpectedPath $expectedExePath
             } elseif ($targetVersion -and ($localVersion -ne $targetVersion)) {
                 $versionReason = if ($RequestedVersion) { "Requested version $targetVersion" } else { "New version available ($targetVersion)" }
                 Write-Host "[programs-manager] $versionReason. Updating from $localVersion..."
                 Install-LatestRelease -Release $release -Root $installRoot
-                $exePath = Resolve-ExePath -Root $installRoot -ExpectedPath $expectedExePath
+                $exePath = Resolve-ExePath -Root $appDirectory -ExpectedPath $expectedExePath
             } else {
                 Write-Host "[programs-manager] Requested version is already installed (version $localVersion)."
             }

@@ -7,12 +7,6 @@
       "type": "install",
       "id": "steam",
       "checkbox": false
-    },
-    {
-      "name": "Discord",
-      "type": "install",
-      "id": "discord",
-      "checkbox": false
     }
   ]
 }

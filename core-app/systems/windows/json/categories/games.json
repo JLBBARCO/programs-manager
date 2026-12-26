@@ -40,5 +40,11 @@
     "type": "install",
     "id": "Blizzard.BattleNet",
     "checkbox": false
+  },
+  {
+    "name": "BlueStacks",
+    "type": "install",
+    "id": "BlueStack.BlueStacks",
+    "checkbox": false
   }
 ]

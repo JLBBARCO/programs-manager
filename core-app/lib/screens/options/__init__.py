@@ -8,29 +8,26 @@ import customtkinter as ctk
 from lib.system import name
 from lib.log import info, warning, error
 from lib.functions.notifications import error_notification
-from lib.json import read_external_json
+from lib.json import read_system_json
 from lib.execution import run
 from lib.screens import progress
+from lib.i18n import t
 
 
 install_json_files = (
-    {'file': 'ai', 'system': ['Windows'], 'name': 'AI Tools', 'area': 'ai_area'},
-    {'file': 'browsers', 'system': ['Windows', 'Linux'], 'name': 'Browsers', 'area': 'browser_area'},
-    {'file': 'developer', 'system': ['Windows', 'Linux'], 'name': 'Developer Tools', 'area': 'developer_area'},
-    {'file': 'documents', 'system': ['Windows'], 'name': 'Documents', 'area': 'documents_area'},
-    {'file': 'file-sharing', 'system': ['Windows'], 'name': 'File Sharing', 'area': 'file_sharing_area'},
-    {'file': 'games', 'system': ['Windows', 'Linux'], 'name': 'Gamer Tools', 'area': 'games_area'},
-    {'file': 'imaging', 'system': ['Windows', 'Linux'], 'name': 'Imaging', 'area': 'imaging_area'},
-    {'file': 'media', 'system': ['Windows', 'Linux'], 'name': 'Media', 'area': 'media_area'},
-    {'file': 'online-storages', 'system': ['Windows'], 'name': 'Online Storages', 'area': 'online_storages_area'},
-    {'file': 'other', 'system': ['Windows'], 'name': 'Other', 'area': 'other_area'},
-    {'file': 'security', 'system': ['Windows'], 'name': 'Security', 'area': 'security_area'},
+    {'file': 'cloud-storage', 'system': ['Windows'], 'name': 'Online Storages', 'area': 'online_storages_area'},
     {'file': 'social', 'system': ['Windows', 'Linux'], 'name': 'Social', 'area': 'social_medias_area'},
-    {'file': 'utilities', 'system': ['Windows', 'Linux'], 'name': 'Utilities', 'area': 'utilities_area'},
-    {'file': 'smartphone_recovery', 'system': ['Windows'], 'name': 'Smartphone Recovery', 'area': 'utilities_area'}
+    {'file': 'development', 'system': ['Windows', 'Linux'], 'name': 'Development', 'area': 'development_area'},
+    {'file': 'games', 'system': ['Windows', 'Linux'], 'name': 'Gamer Tools', 'area': 'games_area'},
+    {'file': 'internet', 'system': ['Windows', 'Linux'], 'name': 'Internet', 'area': 'internet_area'},
+    {'file': 'media', 'system': ['Windows', 'Linux'], 'name': 'Media', 'area': 'media_area'},
+    {'file': 'productivity', 'system': ['Windows', 'Linux'], 'name': 'Productivity', 'area': 'productivity_area'},
+    {'file': 'security', 'system': ['Windows'], 'name': 'Security', 'area': 'security_area'},
+    {'file': 'server', 'system': ['Linux'], 'name': 'Server', 'area': 'server_area'},
+    {'file': 'system-tools', 'system': ['Windows', 'Linux'], 'name': 'System Tools', 'area': 'system_tools_area'},
     )
 functions_json_files = (
-    {'file': 'functions', 'system': ['Windows', 'Linux'], 'name': 'Functions'},
+    {'file': 'functions', 'system': ['Windows', 'Linux'], 'name': 'Functions', 'subfolder': 'config'},
 )
 
 
@@ -47,13 +44,13 @@ class OptionsScreen(ctk.CTkFrame):
         for column in range(3):
             self.options_frame.grid_columnconfigure(column, weight=1)
 
-        self.install_option = ctk.CTkButton(self.options_frame, text='Install', command=self.show_install_options)
+        self.install_option = ctk.CTkButton(self.options_frame, text=t('options.install'), command=self.show_install_options)
         self.install_option.grid(row=0, column=0, padx=5, pady=5, sticky='ew')
 
-        self.uninstall_option = ctk.CTkButton(self.options_frame, text='Uninstall', command=self.show_uninstall_options)
+        self.uninstall_option = ctk.CTkButton(self.options_frame, text=t('options.uninstall'), command=self.show_uninstall_options)
         self.uninstall_option.grid(row=0, column=1, padx=5, pady=5, sticky='ew')
 
-        self.function_options = ctk.CTkButton(self.options_frame, text='Functions', command=self.show_function_options)
+        self.function_options = ctk.CTkButton(self.options_frame, text=t('options.functions'), command=self.show_function_options)
         self.function_options.grid(row=0, column=2, padx=5, pady=5, sticky='ew')
         self.update_options_button('install_option')
 
@@ -63,76 +60,101 @@ class OptionsScreen(ctk.CTkFrame):
 
         self.ai_area = ctk.CTkFrame(self.data_frame)
 
-        self.ai_area_title = ctk.CTkLabel(self.ai_area, text='AI Tools')
+        self.ai_area_title = ctk.CTkLabel(self.ai_area, text=t('category.ai_tools'))
         self.ai_area_title.pack(padx=10, pady=10, anchor='center', side='top')
 
         self.browser_area = ctk.CTkFrame(self.data_frame)
 
-        self.browser_area_title = ctk.CTkLabel(self.browser_area, text='Browsers')
+        self.browser_area_title = ctk.CTkLabel(self.browser_area, text=t('category.browsers'))
         self.browser_area_title.pack(padx=10, pady=10, anchor='center', side='top')
 
         self.developer_area = ctk.CTkFrame(self.data_frame)
 
-        self.developer_area_title = ctk.CTkLabel(self.developer_area, text='Developer Tools')
+        self.developer_area_title = ctk.CTkLabel(self.developer_area, text=t('category.developer_tools'))
         self.developer_area_title.pack(padx=10, pady=10, anchor='center', side='top')
 
         self.documents_area = ctk.CTkFrame(self.data_frame)
 
-        self.documents_area_title = ctk.CTkLabel(self.documents_area, text='Documents')
+        self.documents_area_title = ctk.CTkLabel(self.documents_area, text=t('category.documents'))
         self.documents_area_title.pack(padx=10, pady=10, anchor='center', side='top')
+
+        self.development_area = ctk.CTkFrame(self.data_frame)
+
+        self.development_area_title = ctk.CTkLabel(self.development_area, text=t('category.development'))
+        self.development_area_title.pack(padx=10, pady=10, anchor='center', side='top')
 
         self.file_sharing_area = ctk.CTkFrame(self.data_frame)
 
-        self.file_sharing_area_title = ctk.CTkLabel(self.file_sharing_area, text='File Sharing')
+        self.file_sharing_area_title = ctk.CTkLabel(self.file_sharing_area, text=t('category.file_sharing'))
         self.file_sharing_area_title.pack(padx=10, pady=10, anchor='center', side='top')
+
+        self.internet_area = ctk.CTkFrame(self.data_frame)
+
+        self.internet_area_title = ctk.CTkLabel(self.internet_area, text=t('category.internet'))
+        self.internet_area_title.pack(padx=10, pady=10, anchor='center', side='top')
 
         self.games_area = ctk.CTkFrame(self.data_frame)
 
-        self.games_area_title = ctk.CTkLabel(self.games_area, text='Games')
+        self.games_area_title = ctk.CTkLabel(self.games_area, text=t('category.games'))
         self.games_area_title.pack(padx=10, pady=10, anchor='center', side='top')
 
         self.imaging_area = ctk.CTkFrame(self.data_frame)
 
-        self.imaging_area_title = ctk.CTkLabel(self.imaging_area, text='Imaging')
+        self.imaging_area_title = ctk.CTkLabel(self.imaging_area, text=t('category.imaging'))
         self.imaging_area_title.pack(padx=10, pady=10, anchor='center', side='top')
 
         self.media_area = ctk.CTkFrame(self.data_frame)
 
-        self.media_area_title = ctk.CTkLabel(self.media_area, text='Media')
+        self.media_area_title = ctk.CTkLabel(self.media_area, text=t('category.media'))
         self.media_area_title.pack(padx=10, pady=10, anchor='center', side='top')
 
         self.online_storages_area = ctk.CTkFrame(self.data_frame)
 
-        self.online_storages_area_title = ctk.CTkLabel(self.online_storages_area, text='Online Storages')
+        self.online_storages_area_title = ctk.CTkLabel(self.online_storages_area, text=t('category.online_storages'))
         self.online_storages_area_title.pack(padx=10, pady=10, anchor='center', side='top')
+
+        self.productivity_area = ctk.CTkFrame(self.data_frame)
+
+        self.productivity_area_title = ctk.CTkLabel(self.productivity_area, text=t('category.productivity'))
+        self.productivity_area_title.pack(padx=10, pady=10, anchor='center', side='top')
 
         self.other_area = ctk.CTkFrame(self.data_frame)
 
-        self.other_area_title = ctk.CTkLabel(self.other_area, text='Other')
+        self.other_area_title = ctk.CTkLabel(self.other_area, text=t('category.other'))
         self.other_area_title.pack(padx=10, pady=10, anchor='center', side='top')
+
+        self.server_area = ctk.CTkFrame(self.data_frame)
+
+        self.server_area_title = ctk.CTkLabel(self.server_area, text=t('category.server'))
+        self.server_area_title.pack(padx=10, pady=10, anchor='center', side='top')
 
         self.security_area = ctk.CTkFrame(self.data_frame)
 
-        self.security_area_title = ctk.CTkLabel(self.security_area, text='Security')
+        self.security_area_title = ctk.CTkLabel(self.security_area, text=t('category.security'))
         self.security_area_title.pack(padx=10, pady=10, anchor='center', side='top')
+
+        self.system_tools_area = ctk.CTkFrame(self.data_frame)
+
+        self.system_tools_area_title = ctk.CTkLabel(self.system_tools_area, text=t('category.system_tools'))
+        self.system_tools_area_title.pack(padx=10, pady=10, anchor='center', side='top')
 
         self.social_medias_area = ctk.CTkFrame(self.data_frame)
 
-        self.social_medias_area_title = ctk.CTkLabel(self.social_medias_area, text='Social Medias')
+        self.social_medias_area_title = ctk.CTkLabel(self.social_medias_area, text=t('category.social'))
         self.social_medias_area_title.pack(padx=10, pady=10, anchor='center', side='top')
 
         self.utilities_area = ctk.CTkFrame(self.data_frame)
 
-        self.utilities_area_title = ctk.CTkLabel(self.utilities_area, text='Utilities')
+        self.utilities_area_title = ctk.CTkLabel(self.utilities_area, text=t('category.utilities'))
         self.utilities_area_title.pack(padx=10, pady=10, anchor='center', side='top')
 
-        self.message_label = ctk.CTkLabel(self, text='Message Area')
+        self.message_label = ctk.CTkLabel(self, text=t('options.message_area'))
         self.message_label.pack(padx=10, pady=10, anchor='sw', side='left')
 
-        self.button_run = ctk.CTkButton(self, text='Run', command=self.run)
+        self.button_run = ctk.CTkButton(self, text=t('options.run'), command=self.run)
         self.button_run.pack(padx=10, pady=10, anchor='se', side='right')
 
-        self.switch_update = ctk.CTkSwitch(self, text='Update All Programs')
+        self.switch_update = ctk.CTkSwitch(self, text=t('options.update_all'))
         self.switch_update.pack(padx=10, pady=10, anchor='se', side='right')
         self.switch_update.select()  # Default to selected
 
@@ -241,14 +263,14 @@ class OptionsScreen(ctk.CTkFrame):
             return
         self._loading_install_json = True
         self._update_loading_state()
-        self.message_label.configure(text='Loading install JSON files...')
+        self.message_label.configure(text=t('status.loading_install_files'))
         try:
             future = self._package_executor.submit(self._fetch_json_files, install_json_files)
         except Exception as exception:
             self._loading_install_json = False
             self._update_loading_state()
             error(f"Failed to load install JSON files: {exception}")
-            self.message_label.configure(text='Could not load install options.')
+            self.message_label.configure(text=t('status.install_load_failed'))
             return
         future.add_done_callback(
             lambda completed: self._schedule_json_load_finish(completed, self._finish_install_json_load)
@@ -269,9 +291,9 @@ class OptionsScreen(ctk.CTkFrame):
         if name() not in json_file['system']:
             return None
         try:
-            data = read_external_json(json_file['file'])
-            if data is None:
-                raise ValueError('Remote JSON data is unavailable')
+            data = read_system_json(json_file['file'], json_file.get('subfolder', 'categories'))
+            if isinstance(data, dict) and isinstance(data.get('data'), list):
+                data = data['data']
             info(f"Loaded {json_file['name']} JSON file successfully.")
             return data
         except Exception as exception:
@@ -306,11 +328,11 @@ class OptionsScreen(ctk.CTkFrame):
                 self._show_install_areas()
             else:
                 self.message_label.configure(
-                    text=f"Loaded {len(self.json_data_read)} JSON files successfully."
+                    text=t('status.loaded_json_files', count=len(self.json_data_read))
                 )
         except Exception as exception:
             error(f"Failed to finish loading install JSON files: {exception}")
-            self.message_label.configure(text='Could not load install options.')
+            self.message_label.configure(text=t('status.install_load_failed'))
         finally:
             self._loading_install_json = False
             if self._is_alive():
@@ -346,14 +368,14 @@ class OptionsScreen(ctk.CTkFrame):
             return
         self._loading_function_json = True
         self._update_loading_state()
-        self.message_label.configure(text='Loading Functions JSON file...')
+        self.message_label.configure(text=t('status.loading_functions'))
         try:
             future = self._package_executor.submit(self._fetch_json_files, functions_json_files)
         except Exception as exception:
             self._loading_function_json = False
             self._update_loading_state()
             error(f"Failed to load function JSON files: {exception}")
-            self.message_label.configure(text='Could not load functions.')
+            self.message_label.configure(text=t('status.functions_load_failed'))
             return
         future.add_done_callback(
             lambda completed: self._schedule_json_load_finish(completed, self._finish_function_json_load)
@@ -366,25 +388,27 @@ class OptionsScreen(ctk.CTkFrame):
             self.json_data.update(future.result())
         except Exception as exception:
             error(f"Failed to finish loading function JSON files: {exception}")
-            self.message_label.configure(text='Could not load functions.')
+            self.message_label.configure(text=t('status.functions_load_failed'))
         finally:
             self._loading_function_json = False
             if self._is_alive():
                 self._update_loading_state()
+                if self._display_mode == 'function':
+                    self.show_function_options()
 
     def load_installed_programs(self):
         if not self._is_alive():
             return
         self._loading_installed_programs = True
         self._update_loading_state()
-        self.message_label.configure(text=f"Loading installed programs for {name()}...")
+        self.message_label.configure(text=t('status.loading_installed', system=name()))
         try:
             future = self._package_executor.submit(self._list_installed_programs)
         except Exception as exception:
             self._loading_installed_programs = False
             self._update_loading_state()
             error(f"Failed to load installed programs: {exception}")
-            self.message_label.configure(text='Could not load installed programs.')
+            self.message_label.configure(text=t('status.installed_load_failed'))
             return
         future.add_done_callback(self._schedule_installed_programs_finish)
 
@@ -403,11 +427,11 @@ class OptionsScreen(ctk.CTkFrame):
             loaded = True
             if not self._is_alive():
                 return
-            self.message_label.configure(text=f"Loaded {len(self.installed_programs)} installed programs.")
+            self.message_label.configure(text=t('status.loaded_installed', count=len(self.installed_programs)))
         except Exception as exception:
             error(f"Failed to load installed programs: {exception}")
             if self._is_alive():
-                self.message_label.configure(text='Could not load installed programs.')
+                self.message_label.configure(text=t('status.installed_load_failed'))
         finally:
             self._loading_installed_programs = False
             if self._is_alive():
@@ -486,7 +510,7 @@ class OptionsScreen(ctk.CTkFrame):
         self._clear_data_frame()
         self._layout_columns = None
         visible_index = self._layout_install_areas(force=True)
-        self.message_label.configure(text=f"Loaded {visible_index} install categories.")
+        self.message_label.configure(text=t('status.loaded_categories', count=visible_index))
 
     def show_install_options(self):
         self._display_mode = 'install'
@@ -499,17 +523,17 @@ class OptionsScreen(ctk.CTkFrame):
         self._display_mode = 'uninstall'
         self.update_options_button('uninstall_option')
         if self._loading_installed_programs:
-            self.message_label.configure(text='Installed programs are still loading.')
+            self.message_label.configure(text=t('status.installed_still_loading'))
             return
-        self._show_checkbox_list('Installed Programs', self.installed_programs, 'Uninstall Programs')
+        self._show_checkbox_list(t('options.installed_programs'), self.installed_programs, 'Uninstall Programs')
         if not self.installed_programs:
-            self.message_label.configure(text='No installed programs found.')
+            self.message_label.configure(text=t('status.no_installed_programs'))
         self.data_frame._parent_canvas.yview_moveto(0)
 
 
     def show_function_options(self):
         self._display_mode = 'function'
-        self._show_checkbox_list('Functions', self.json_data.get('Functions', []), 'Functions')
+        self._show_checkbox_list(t('options.functions'), self.json_data.get('Functions', []), 'Functions')
         self.update_options_button('function_option')
         self.data_frame._parent_canvas.yview_moveto(0)
 
@@ -519,11 +543,11 @@ class OptionsScreen(ctk.CTkFrame):
             return
         self.activate_checkboxes = self.get_selected_options()
         if self.switch_update.get():
-            self.activate_checkboxes.append({'name': 'Update All Programs', 'type': 'function', 'id': 'update_programs', 'checkbox': True})
+            self.activate_checkboxes.append({'name': t('options.update_all'), 'type': 'function', 'id': 'update_programs', 'checkbox': True})
         if not self.activate_checkboxes:
-            warning('No options selected to run.')
-            error_notification('Programs Manager', 'No options selected to run.')
-            self.message_label.configure(text='No options selected to run.')
+            warning(t('status.no_options_selected'))
+            error_notification(t('app.title'), t('status.no_options_selected'))
+            self.message_label.configure(text=t('status.no_options_selected'))
             return
         master = self.master
         self.destroy()

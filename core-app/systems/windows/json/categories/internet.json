@@ -41,5 +41,28 @@
     "id": "TorProject.TorBrowser",
     "checkbox": false
   },
-  { "name": "Brave", "type": "install", "id": "Brave.Brave", "checkbox": false }
+  {
+    "name": "Brave",
+    "type": "install",
+    "id": "Brave.Brave",
+    "checkbox": false
+  },
+  {
+    "name": "Free Download Manager",
+    "type": "install",
+    "id": "SoftDeluxe.FreeDownloadManager",
+    "checkbox": false
+  },
+  {
+    "name": "qBittorrent",
+    "type": "install",
+    "id": "qBittorrent.qBittorrent",
+    "checkbox": false
+  },
+  {
+    "name": "Google QuickShare",
+    "type": "install",
+    "id": "Google.QuickShare",
+    "checkbox": false
+  }
 ]

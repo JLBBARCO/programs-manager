@@ -7,6 +7,7 @@ from time import sleep
 import customtkinter as ctk
 from lib.log import info, error as log_error
 from lib.execution import ExecutionCancelled, is_cancelled
+from lib.i18n import t
 
 class ProgressScreen(ctk.CTkFrame):
     def __init__(self, master: Any, options_array):
@@ -19,10 +20,10 @@ class ProgressScreen(ctk.CTkFrame):
         self.progress_bar = ctk.CTkProgressBar(self.main_frame, height=20, mode='indeterminate')
         self.progress_bar.pack(padx=10, pady=10, side='top', fill='x')
 
-        self.progress_label = ctk.CTkLabel(self.main_frame, text="Progress: 0%")
+        self.progress_label = ctk.CTkLabel(self.main_frame, text=t('progress.percentage', percentage=0))
         self.progress_label.pack(padx=10, pady=10, side='top', fill='x')
 
-        self.progress_info_label = ctk.CTkLabel(self.main_frame, text="Info: Waiting for progress...")
+        self.progress_info_label = ctk.CTkLabel(self.main_frame, text=t('progress.info', message=t('progress.waiting')))
         self.progress_info_label.pack(padx=10, pady=10, side='top', fill='x')
 
         self.message_label = ctk.CTkLabel(self.main_frame)
@@ -41,7 +42,7 @@ class ProgressScreen(ctk.CTkFrame):
 
     def pipeline_executions(self, options_array):
         if not options_array:
-            self._update_progress(1, 'No options selected.')
+            self._update_progress(1, t('status.no_options_selected'))
             return
 
         Thread(target=self._run_pipeline, args=(list(options_array),), daemon=True).start()
@@ -53,7 +54,7 @@ class ProgressScreen(ctk.CTkFrame):
                 return
             option_type = option.get('type', '')
             option_name = option.get('name', option.get('id', 'Unknown option'))
-            self._update_progress((index - 1) / total, f'Executing: {option_name}')
+            self._update_progress((index - 1) / total, t('progress.executing', name=option_name))
 
             try:
                 if option_type == 'uninstall':
@@ -70,15 +71,15 @@ class ProgressScreen(ctk.CTkFrame):
             except ExecutionCancelled:
                 return
             except Exception as exception:
-                self._update_progress((index - 1) / total, f'Error: {option_name} - {exception}')
+                self._update_progress((index - 1) / total, t('progress.error', name=option_name, error=exception))
                 continue
 
-            self._update_progress(index / total, f'Completed: {option_name}')
+            self._update_progress(index / total, t('progress.completed', name=option_name))
 
             sleep(0.1)  # Simulate some processing time
 
         if not is_cancelled():
-            self._update_progress(1, 'Pipeline completed.')
+            self._update_progress(1, t('progress.pipeline_completed'))
 
     def _update_progress(self, value, message):
         try:
@@ -89,8 +90,8 @@ class ProgressScreen(ctk.CTkFrame):
 
     def _apply_progress(self, value, message):
         percentage = int(value * 100)
-        self.progress_label.configure(text=f'Progress: {percentage}%')
-        self.progress_info_label.configure(text=f'Info: {message}')
+        self.progress_label.configure(text=t('progress.percentage', percentage=percentage))
+        self.progress_info_label.configure(text=t('progress.info', message=message))
 
         if value >= 1 and not self._close_scheduled:
             self.progress_bar.stop()
@@ -114,12 +115,12 @@ class ProgressScreen(ctk.CTkFrame):
             return
 
         if self._close_countdown == 0:
-            self.message_label.configure(text="Program is closing now.")
+            self.message_label.configure(text=t('progress.closing'))
             self.after(250, self.winfo_toplevel().destroy)
             return
 
         self.message_label.configure(
-            text=f"Program will close in {self._close_countdown} seconds..."
+            text=t('progress.close_countdown', seconds=self._close_countdown)
         )
         self._close_countdown -= 1
         self.after(1000, self._update_close_message)

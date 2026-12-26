@@ -2,8 +2,9 @@ import datetime
 import threading
 
 from lib.config import is_developer_mode
+from lib.folders import get_data_folder
 
-_log_file = open("log.log", 'a+', encoding='utf-8')
+_log_file = open(get_data_folder() / "log.log", 'w', encoding='utf-8')
 _lock = threading.Lock()
 
 # Only these levels are persisted to historic.json, matching the same
@@ -58,8 +59,3 @@ def error(message):
     log(message, 'ERROR')
     log_print(message, 'ERROR')
 
-
-# initial separator for new run
-with _lock:
-    _log_file.write('\n')
-    _log_file.flush()
