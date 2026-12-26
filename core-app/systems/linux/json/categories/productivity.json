@@ -1,50 +1,50 @@
 [
   {
-    "name": "Spotify",
+    "name": "LibreOffice",
     "type": "install",
-    "id": "Spotify.Spotify",
+    "id": "libreoffice",
     "checkbox": false
   },
   {
-    "name": "VLC",
+    "name": "OnlyOffice",
     "type": "install",
-    "id": "VideoLAN.VLC",
+    "id": "onlyoffice-desktopeditors",
     "checkbox": false
   },
   {
-    "name": "iTunes",
+    "name": "WPS Office",
     "type": "install",
-    "id": "Apple.iTunes",
+    "id": "wps-office",
     "checkbox": false
   },
   {
-    "name": "Audacity",
+    "name": "Notion",
     "type": "install",
-    "id": "Audacity.Audacity",
+    "id": "notion-app",
     "checkbox": false
   },
   {
-    "name": "foobar2000",
+    "name": "Obsidian",
     "type": "install",
-    "id": "PeterPawlowski.foobar2000",
+    "id": "obsidian",
     "checkbox": false
   },
   {
-    "name": "Winamp",
+    "name": "Joplin",
     "type": "install",
-    "id": "Winamp.Winamp",
+    "id": "joplin-desktop",
     "checkbox": false
   },
   {
-    "name": "AIMP",
+    "name": "Zotero",
     "type": "install",
-    "id": "AIMP.AIMP",
+    "id": "zotero",
     "checkbox": false
   },
   {
-    "name": "HandBrake",
+    "name": "Mendeley Reference Manager",
     "type": "install",
-    "id": "HandBrake.HandBrake",
+    "id": "mendeleydesktop",
     "checkbox": false
   }
 ]

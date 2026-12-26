@@ -2,7 +2,7 @@
     {
         "name": "Spacedesk Client",
         "type": "install",
-        "id": "Datronicsoft.SpacedeskDriver.Client",
+        "id": "9NBLGGH4TRM4",
         "checkbox": false
     },
     {
@@ -15,12 +15,6 @@
         "name": "AnyDesk",
         "type": "install",
         "id": "AnyDesk.AnyDesk",
-        "checkbox": false
-    },
-    {
-        "name": "Mouse Without Borders",
-        "type": "install",
-        "id": "Microsoft.MouseWithoutBorders",
         "checkbox": false
     },
     {
@@ -39,12 +33,6 @@
         "name": "Ventoy",
         "type": "install",
         "id": "Ventoy.Ventoy",
-        "checkbox": false
-    },
-    {
-        "name": "EaseUS Todo Backup",
-        "type": "install",
-        "id": "EaseUS.TodoBackup",
         "checkbox": false
     },
     {
@@ -89,5 +77,52 @@
         "id": "Motorola.ReadyForAssistant",
         "checkbox": false
     },
-    { "name": "Battery Hub", "type": "install", "id": "DORON177.BatteryHub", "checkbox": false }
+    {
+        "name": "Battery Hub",
+        "type": "install",
+        "id": "9NNT29WSSV7S",
+        "checkbox": false
+    },
+    {
+        "name": "Motorola Mobile Drivers",
+        "type": "install",
+        "id": "Motorola.MobileDrivers",
+        "checkbox": false
+    },
+    {
+        "name": "Rainmeter",
+        "type": "function",
+        "id": "rainmeter",
+        "checkbox": false
+    },
+    {
+        "name": "TranslucentTB",
+        "type": "install",
+        "id": "CharlesMilette.TranslucentTB",
+        "checkbox": false
+    },
+    {
+        "name": "Seelen UI",
+        "type": "install",
+        "id": "Seelen.SeelenUI",
+        "checkbox": false
+    },
+    {
+        "name": "HP Smart",
+        "type": "install",
+        "id": "9WZDNCRFHWLH",
+        "checkbox": false
+    },
+    {
+        "name": "WinRAR",
+        "type": "install",
+        "id": "RARLab.WinRAR",
+        "checkbox": false
+    },
+    {
+        "name": "7-Zip",
+        "type": "install",
+        "id": "7zip.7zip",
+        "checkbox": false
+    }
 ]

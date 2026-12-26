@@ -1,10 +1,7 @@
 import re
 import subprocess
 from time import sleep
-import urllib.request
-import json as std_json
-from lib.config import get_github_branch
-from lib.json import read_external_json
+from lib.json import read_system_json
 from lib.log import info, warning, error as log_error
 from lib.system import name as system_name
 
@@ -51,25 +48,8 @@ def _normalize_startup_name(value: str) -> str:
 
 def _load_whitelist_terms(whitelist_content=None):
     """Parse whitelist content and return a set of normalized terms."""
-    # If no whitelist content provided, attempt to fetch from the canonical GitHub raw URL
-    remote_url = (
-        f"https://raw.githubusercontent.com/JLBBARCO/programs-manager/{get_github_branch()}/core-app/system/windows/json/initialization_whitelist.json"
-    )
     if whitelist_content is None:
-        try:
-            with urllib.request.urlopen(remote_url, timeout=5) as resp:
-                if getattr(resp, 'status', 200) == 200:
-                    body = resp.read().decode('utf-8')
-                    try:
-                        whitelist_content = std_json.loads(body)
-                        info("Loaded initialization whitelist from remote URL.")
-                    except Exception:
-                        whitelist_content = None
-        except Exception:
-            whitelist_content = None
-
-    if whitelist_content is None:
-        whitelist_content = read_external_json('initialization_whitelist')
+        whitelist_content = read_system_json('initialization-whitelist', 'config')
 
     if not whitelist_content:
         return set()
@@ -164,8 +144,8 @@ def save_startup_keys():
         warning("Startup registry export is supported only on Windows.")
         return
 
-    from lib.find_folders import get_ProgramsManager_folder
-    output_path = get_ProgramsManager_folder() / 'programs.log'
+    from lib.folders import get_data_folder
+    output_path = get_data_folder() / 'programs.log'
 
     try:
         lines = []
@@ -187,7 +167,7 @@ def save_startup_keys():
 
 
 def enable_startup_whitelist():
-    """Re-enable whitelisted startup entries from GitHub."""
+    """Re-enable whitelisted startup entries from the local system configuration."""
     if system_name() != "Windows" or winreg is None:
         return "Startup whitelist management is supported only on Windows."
 
@@ -195,6 +175,7 @@ def enable_startup_whitelist():
         whitelist_terms = _load_whitelist_terms()
     except Exception as error:
         log_error(f"Whitelist re-enable failed. Error: {error}")
+        return f"Whitelist re-enable failed. Error: {error}"
 
     if not whitelist_terms:
         return "Whitelist is empty; nothing to re-enable."

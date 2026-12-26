@@ -12,12 +12,6 @@
         "checkbox": false
     },
     {
-        "name": "GitHub Desktop",
-        "type": "install",
-        "id": "GitHub.GitHubDesktop",
-        "checkbox": false
-    },
-    {
         "name": "Java Runtime Environment",
         "type": "install",
         "id": "Oracle.JavaRuntimeEnvironment",
@@ -45,12 +39,6 @@
         "name": "Visual Studio Code",
         "type": "install",
         "id": "Microsoft.VisualStudioCode",
-        "checkbox": false
-    },
-    {
-        "name": "Python 3.12",
-        "type": "install",
-        "id": "Python.Python.3.12",
         "checkbox": false
     },
     {

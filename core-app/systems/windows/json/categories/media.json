@@ -1,0 +1,86 @@
+[
+  {
+    "name": "Spotify",
+    "type": "install",
+    "id": "Spotify.Spotify",
+    "checkbox": false
+  },
+  {
+    "name": "VLC",
+    "type": "install",
+    "id": "VideoLAN.VLC",
+    "checkbox": false
+  },
+  {
+    "name": "iTunes",
+    "type": "install",
+    "id": "Apple.iTunes",
+    "checkbox": false
+  },
+  {
+    "name": "Audacity",
+    "type": "install",
+    "id": "Audacity.Audacity",
+    "checkbox": false
+  },
+  {
+    "name": "foobar2000",
+    "type": "install",
+    "id": "PeterPawlowski.foobar2000",
+    "checkbox": false
+  },
+  {
+    "name": "Winamp",
+    "type": "install",
+    "id": "Winamp.Winamp",
+    "checkbox": false
+  },
+  {
+    "name": "AIMP",
+    "type": "install",
+    "id": "AIMP.AIMP",
+    "checkbox": false
+  },
+  {
+    "name": "HandBrake",
+    "type": "install",
+    "id": "HandBrake.HandBrake",
+    "checkbox": false
+  },
+  {
+    "name": "Gimp",
+    "type": "install",
+    "id": "GIMP.GIMP",
+    "checkbox": false
+  },
+  {
+    "name": "Figma",
+    "type": "install",
+    "id": "Figma.Figma",
+    "checkbox": false
+  },
+  {
+    "name": "Lively Wallpaper",
+    "type": "install",
+    "id": "9NTM2QC6QWS7",
+    "checkbox": false
+  },
+  {
+    "name": "Camo Studio",
+    "type": "install",
+    "id": "ReincubateLtd.CamoStudio",
+    "checkbox": false
+  },
+  {
+    "name": "OBS Studio",
+    "type": "install",
+    "id": "OBSProject.OBSStudio",
+    "checkbox": false
+  },
+  {
+    "name": "Backiee",
+    "type": "install",
+    "id": "9WZDNCRFHZCD",
+    "checkbox": false
+  }
+]

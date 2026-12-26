@@ -10,5 +10,11 @@
     "type": "install",
     "id": "curl",
     "checkbox": false
+  },
+  {
+    "name": "Wget",
+    "type": "install",
+    "id": "wget",
+    "checkbox": false
   }
 ]

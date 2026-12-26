@@ -8,29 +8,25 @@ import customtkinter as ctk
 from lib.system import name
 from lib.log import info, warning, error
 from lib.functions.notifications import error_notification
-from lib.json import read_external_json
+from lib.json import read_system_json
 from lib.execution import run
 from lib.screens import progress
 
 
 install_json_files = (
-    {'file': 'ai', 'system': ['Windows'], 'name': 'AI Tools', 'area': 'ai_area'},
-    {'file': 'browsers', 'system': ['Windows', 'Linux'], 'name': 'Browsers', 'area': 'browser_area'},
-    {'file': 'developer', 'system': ['Windows', 'Linux'], 'name': 'Developer Tools', 'area': 'developer_area'},
-    {'file': 'documents', 'system': ['Windows'], 'name': 'Documents', 'area': 'documents_area'},
-    {'file': 'file-sharing', 'system': ['Windows'], 'name': 'File Sharing', 'area': 'file_sharing_area'},
-    {'file': 'games', 'system': ['Windows', 'Linux'], 'name': 'Gamer Tools', 'area': 'games_area'},
-    {'file': 'imaging', 'system': ['Windows', 'Linux'], 'name': 'Imaging', 'area': 'imaging_area'},
-    {'file': 'media', 'system': ['Windows', 'Linux'], 'name': 'Media', 'area': 'media_area'},
-    {'file': 'online-storages', 'system': ['Windows'], 'name': 'Online Storages', 'area': 'online_storages_area'},
-    {'file': 'other', 'system': ['Windows'], 'name': 'Other', 'area': 'other_area'},
-    {'file': 'security', 'system': ['Windows'], 'name': 'Security', 'area': 'security_area'},
+    {'file': 'cloud-storage', 'system': ['Windows'], 'name': 'Online Storages', 'area': 'online_storages_area'},
     {'file': 'social', 'system': ['Windows', 'Linux'], 'name': 'Social', 'area': 'social_medias_area'},
-    {'file': 'utilities', 'system': ['Windows', 'Linux'], 'name': 'Utilities', 'area': 'utilities_area'},
-    {'file': 'smartphone_recovery', 'system': ['Windows'], 'name': 'Smartphone Recovery', 'area': 'utilities_area'}
+    {'file': 'development', 'system': ['Windows', 'Linux'], 'name': 'Development', 'area': 'development_area'},
+    {'file': 'games', 'system': ['Windows', 'Linux'], 'name': 'Gamer Tools', 'area': 'games_area'},
+    {'file': 'internet', 'system': ['Windows', 'Linux'], 'name': 'Internet', 'area': 'internet_area'},
+    {'file': 'media', 'system': ['Windows', 'Linux'], 'name': 'Media', 'area': 'media_area'},
+    {'file': 'productivity', 'system': ['Windows', 'Linux'], 'name': 'Productivity', 'area': 'productivity_area'},
+    {'file': 'security', 'system': ['Windows'], 'name': 'Security', 'area': 'security_area'},
+    {'file': 'server', 'system': ['Linux'], 'name': 'Server', 'area': 'server_area'},
+    {'file': 'system-tools', 'system': ['Windows', 'Linux'], 'name': 'System Tools', 'area': 'system_tools_area'},
     )
 functions_json_files = (
-    {'file': 'functions', 'system': ['Windows', 'Linux'], 'name': 'Functions'},
+    {'file': 'functions', 'system': ['Windows', 'Linux'], 'name': 'Functions', 'subfolder': 'config'},
 )
 
 
@@ -81,10 +77,20 @@ class OptionsScreen(ctk.CTkFrame):
         self.documents_area_title = ctk.CTkLabel(self.documents_area, text='Documents')
         self.documents_area_title.pack(padx=10, pady=10, anchor='center', side='top')
 
+        self.development_area = ctk.CTkFrame(self.data_frame)
+
+        self.development_area_title = ctk.CTkLabel(self.development_area, text='Development')
+        self.development_area_title.pack(padx=10, pady=10, anchor='center', side='top')
+
         self.file_sharing_area = ctk.CTkFrame(self.data_frame)
 
         self.file_sharing_area_title = ctk.CTkLabel(self.file_sharing_area, text='File Sharing')
         self.file_sharing_area_title.pack(padx=10, pady=10, anchor='center', side='top')
+
+        self.internet_area = ctk.CTkFrame(self.data_frame)
+
+        self.internet_area_title = ctk.CTkLabel(self.internet_area, text='Internet')
+        self.internet_area_title.pack(padx=10, pady=10, anchor='center', side='top')
 
         self.games_area = ctk.CTkFrame(self.data_frame)
 
@@ -106,19 +112,34 @@ class OptionsScreen(ctk.CTkFrame):
         self.online_storages_area_title = ctk.CTkLabel(self.online_storages_area, text='Online Storages')
         self.online_storages_area_title.pack(padx=10, pady=10, anchor='center', side='top')
 
+        self.productivity_area = ctk.CTkFrame(self.data_frame)
+
+        self.productivity_area_title = ctk.CTkLabel(self.productivity_area, text='Productivity')
+        self.productivity_area_title.pack(padx=10, pady=10, anchor='center', side='top')
+
         self.other_area = ctk.CTkFrame(self.data_frame)
 
         self.other_area_title = ctk.CTkLabel(self.other_area, text='Other')
         self.other_area_title.pack(padx=10, pady=10, anchor='center', side='top')
+
+        self.server_area = ctk.CTkFrame(self.data_frame)
+
+        self.server_area_title = ctk.CTkLabel(self.server_area, text='Server')
+        self.server_area_title.pack(padx=10, pady=10, anchor='center', side='top')
 
         self.security_area = ctk.CTkFrame(self.data_frame)
 
         self.security_area_title = ctk.CTkLabel(self.security_area, text='Security')
         self.security_area_title.pack(padx=10, pady=10, anchor='center', side='top')
 
+        self.system_tools_area = ctk.CTkFrame(self.data_frame)
+
+        self.system_tools_area_title = ctk.CTkLabel(self.system_tools_area, text='System Tools')
+        self.system_tools_area_title.pack(padx=10, pady=10, anchor='center', side='top')
+
         self.social_medias_area = ctk.CTkFrame(self.data_frame)
 
-        self.social_medias_area_title = ctk.CTkLabel(self.social_medias_area, text='Social Medias')
+        self.social_medias_area_title = ctk.CTkLabel(self.social_medias_area, text='Social')
         self.social_medias_area_title.pack(padx=10, pady=10, anchor='center', side='top')
 
         self.utilities_area = ctk.CTkFrame(self.data_frame)
@@ -269,9 +290,9 @@ class OptionsScreen(ctk.CTkFrame):
         if name() not in json_file['system']:
             return None
         try:
-            data = read_external_json(json_file['file'])
-            if data is None:
-                raise ValueError('Remote JSON data is unavailable')
+            data = read_system_json(json_file['file'], json_file.get('subfolder', 'categories'))
+            if isinstance(data, dict) and isinstance(data.get('data'), list):
+                data = data['data']
             info(f"Loaded {json_file['name']} JSON file successfully.")
             return data
         except Exception as exception:
@@ -371,6 +392,8 @@ class OptionsScreen(ctk.CTkFrame):
             self._loading_function_json = False
             if self._is_alive():
                 self._update_loading_state()
+                if self._display_mode == 'function':
+                    self.show_function_options()
 
     def load_installed_programs(self):
         if not self._is_alive():

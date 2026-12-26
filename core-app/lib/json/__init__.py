@@ -1,8 +1,7 @@
 import json
-from lib.log import info, warning, error
+from pathlib import Path
+from lib.log import warning
 from lib.system import name
-from lib.config import get_github_branch
-from lib.find_folders import get_ProgramsManager_folder
 
 
 def read_json(file_path):
@@ -12,29 +11,24 @@ def read_json(file_path):
         return dictionary
 
 
-def read_internal_json(file):
-    folder = get_ProgramsManager_folder()
-    file_path = folder / f'{file}.json'
+def read_internal_json(file, subfolder=None):
+    file_path = Path(__file__).resolve().parents[2] / 'systems' / name().lower() / 'json' / (subfolder or '') / f'{file}.json'
     if not file_path.exists():
         warning(f'File {file}.json not found, creating default file.')
         write_json()
     return read_json(file_path)
 
 
-def read_external_json(file):
-    branch = get_github_branch()
-    url_path = f'https://raw.githubusercontent.com/JLBBARCO/programs-manager/{branch}/core-app/system/{name().lower()}/json/{file}.json'
-    try:
-        import requests
-        response = requests.get(url_path, timeout=20)
-        response.raise_for_status()
-        return response.json()
-    except Exception as fallback_error:
-        error(f"Failed to fetch external JSON: {fallback_error}")
-    return None
+def read_system_json(file, subfolder=None):
+    folder = Path(__file__).resolve().parents[2] / 'systems' / name().lower() / 'json'
+    if subfolder:
+        folder = folder / subfolder
+    return read_json(folder / f'{file}.json')
 
 
 def write_json(data=None):
+    from lib.folders import get_data_folder
+
     default_description = "User data generated after execution of write system"
     if isinstance(data, dict) and 'data' in data:
         payload = {
@@ -49,8 +43,6 @@ def write_json(data=None):
             "data": [] if data is None else data,
         }
 
-
-    folder = get_ProgramsManager_folder()
+    folder = get_data_folder()
     with open(f'{folder}/user.json', 'w', encoding='utf-8') as f:
         json.dump(payload, f, indent=2, ensure_ascii=False)
-
