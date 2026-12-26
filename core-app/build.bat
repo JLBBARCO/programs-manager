@@ -18,7 +18,8 @@ python -m PyInstaller --noconfirm --clean --onedir --windowed ^
     --paths "." ^
     --add-data "core-app\lib;lib" ^
     --add-data "core-app\assets;assets" ^
-    --add-data "core-app\system;system" ^
+    --add-data "core-app\systems\windows;systems\windows" ^
+    --add-data "core-app\locales;locales" ^
     --collect-all customtkinter ^
     --collect-all psutil ^
     --noupx ^

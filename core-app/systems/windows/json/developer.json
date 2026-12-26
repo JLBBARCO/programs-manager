@@ -1,0 +1,92 @@
+[
+    {
+        "name": "Docker Desktop",
+        "type": "install",
+        "id": "Docker.DockerDesktop",
+        "checkbox": false
+    },
+    {
+        "name": "Git",
+        "type": "install",
+        "id": "Git.Git",
+        "checkbox": false
+    },
+    {
+        "name": "GitHub Desktop",
+        "type": "install",
+        "id": "GitHub.GitHubDesktop",
+        "checkbox": false
+    },
+    {
+        "name": "Java Runtime Environment",
+        "type": "install",
+        "id": "Oracle.JavaRuntimeEnvironment",
+        "checkbox": false
+    },
+    {
+        "name": "C/C++ Compiler",
+        "type": "install",
+        "id": "BrechtSanders.WinLibs.MCF.UCRT",
+        "checkbox": false
+    },
+    {
+        "name": "MySQL Workbench",
+        "type": "install",
+        "id": "Oracle.MySQLWorkbench",
+        "checkbox": false
+    },
+    {
+        "name": "Node.js",
+        "type": "install",
+        "id": "OpenJS.NodeJS",
+        "checkbox": false
+    },
+    {
+        "name": "Visual Studio Code",
+        "type": "install",
+        "id": "Microsoft.VisualStudioCode",
+        "checkbox": false
+    },
+    {
+        "name": "Python 3.12",
+        "type": "install",
+        "id": "Python.Python.3.12",
+        "checkbox": false
+    },
+    {
+        "name": "Python Install Manager",
+        "type": "install",
+        "id": "Python.PythonInstallManager",
+        "checkbox": false
+    },
+    {
+        "name": "VirtualBox",
+        "type": "install",
+        "id": "Oracle.VirtualBox",
+        "checkbox": false
+    },
+    {
+        "name": "XAMPP",
+        "type": "install",
+        "id": "ApacheFriends.Xampp.8.1",
+        "checkbox": false
+    },
+    {
+        "name": "Microsoft PowerShell",
+        "type": "install",
+        "id": "Microsoft.PowerShell",
+        "checkbox": false
+    },
+    {
+        "name": "Google Android Studio",
+        "type": "install",
+        "id": "Google.AndroidStudio",
+        "checkbox": false
+    },
+    {
+        "name": "Windows Subsystem for Linux",
+        "type": "install",
+        "id": "Microsoft.WSL",
+        "checkbox": false
+    }
+]

@@ -12,10 +12,18 @@ REQUESTED_VERSION="${AIP_VERSION:-}"
 REQUESTED_VERSION="$(printf '%s' "$REQUESTED_VERSION" | sed 's/^[vV]//' | xargs)"
 
 OS_TYPE=$(uname -s)
-INSTALL_ROOT="${HOME}/.programs-manager"
 APP_NAME="Programs Manager"
 APP_SLUG="programs-manager"
-mkdir -p "$INSTALL_ROOT"
+INSTALL_ROOT="/opt"
+APP_DIRECTORY="$INSTALL_ROOT/$APP_NAME"
+
+run_privileged() {
+    if [ "$EUID" -eq 0 ]; then
+        "$@"
+    else
+        sudo "$@"
+    fi
+}
 
 if [ "$OS_TYPE" == "Linux" ]; then
     ASSET_PATTERN="programs-manager-linux.tar.gz"
@@ -169,11 +177,49 @@ normalize_version() {
 download_and_install() {
     local url="$1"
     echo "[programs-manager] Downloading native binary for $OS_TYPE..."
-    rm -rf "$INSTALL_ROOT"
-    mkdir -p "$INSTALL_ROOT"
-    curl -L "$url" -o "$INSTALL_ROOT/temp.tar.gz"
-    tar -xzf "$INSTALL_ROOT/temp.tar.gz" -C "$INSTALL_ROOT"
-    rm -f "$INSTALL_ROOT/temp.tar.gz"
+    if [ "$EUID" -ne 0 ] && ! command -v sudo >/dev/null 2>&1; then
+        echo "[programs-manager] sudo is required to install the application under $INSTALL_ROOT." >&2
+        exit 1
+    fi
+    if ! run_privileged mkdir -p "$APP_DIRECTORY"; then
+        echo "[programs-manager] Cannot create $APP_DIRECTORY. Installation requires administrator privileges." >&2
+        exit 1
+    fi
+
+    local archive="$APP_DIRECTORY/temp.tar.gz"
+    local extract_root
+    extract_root="$(run_privileged mktemp -d "$INSTALL_ROOT/.programs-manager.XXXXXX")" || {
+        echo "[programs-manager] Cannot create a temporary install directory under $INSTALL_ROOT. Installation requires administrator privileges." >&2
+        exit 1
+    }
+    if ! run_privileged curl -fL "$url" -o "$archive"; then
+        run_privileged rm -f "$archive"
+        run_privileged rmdir "$extract_root"
+        echo "[programs-manager] Download failed." >&2
+        exit 1
+    fi
+    if ! run_privileged tar -xzf "$archive" -C "$extract_root"; then
+        run_privileged rm -f "$archive"
+        run_privileged rm -rf "$extract_root"
+        echo "[programs-manager] Could not extract the downloaded application." >&2
+        exit 1
+    fi
+    if ! run_privileged test -d "$extract_root/$APP_NAME"; then
+        run_privileged rm -f "$archive"
+        run_privileged rm -rf "$extract_root"
+        echo "[programs-manager] The downloaded archive does not contain the application directory." >&2
+        exit 1
+    fi
+    run_privileged rm -f "$archive"
+    if ! run_privileged rm -rf "$APP_DIRECTORY" || ! run_privileged mv "$extract_root/$APP_NAME" "$APP_DIRECTORY"; then
+        run_privileged rm -rf "$extract_root"
+        echo "[programs-manager] Could not replace the installed application in $APP_DIRECTORY." >&2
+        exit 1
+    fi
+    run_privileged rmdir "$extract_root" || {
+        echo "[programs-manager] Could not clean up the temporary install directory $extract_root." >&2
+        exit 1
+    }
 }
 
 LOCAL_BUILD_PATH="$(resolve_local_build 2>/dev/null || true)"
